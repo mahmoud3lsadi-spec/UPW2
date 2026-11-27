@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPW Plus | منصة مشاريع وخدمات طلاب الجامعات</title>
+    <!-- تحميل خط Cairo و Tajawal من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1E3A8A',
+                            900: '#0F172A',
+                            950: '#090D16',
+                        },
+                        brand: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تحسينات بصرية مخصصة */
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .hero-pattern {
+            background-color: #0F172A;
+            background-image: radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.18) 0%, transparent 45%),
+                              radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.14) 0%, transparent 45%);
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+        }
+        /* إخفاء شريط التمرير الأفقي للتصنيفات مع إبقاء التمرير فعالاً */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- شريط التنقل العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 gap-2">
+                <!-- الشعار والهوية -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-navy-900 via-navy-800 to-brand-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6 text-brand-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xl sm:text-2xl font-black tracking-tight text-navy-900">UPW</span>
+                            <span class="px-1.5 py-0.5 text-xs font-extrabold bg-brand-500 text-white rounded-md">Plus</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">منصة مشاريع وخدمات طلاب الجامعات</p>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل لسطح المكتب -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600">
+                    <a href="#" class="hover:text-brand-600 transition-colors">الرئيسية</a>
+                    <a href="#marketplace" class="hover:text-brand-600 transition-colors">تصفح الخدمات</a>
+                    <a href="#how-it-works" class="hover:text-brand-600 transition-colors">كيف نضمن حقك؟</a>
+                    <button onclick="openModal('addServiceModal')" class="text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-xs font-black">+</span>
+                        <span>أضف خدمة للمنصة</span>
+                    </button>
+                </nav>
+
+                <!-- أزرار الإجراءات السريعة -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div id="googleAuthArea" class="flex items-center gap-2">
+                        <button id="googleLoginBtn" type="button" onclick="googleLogin()" class="px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl shadow-sm transition-all">الدخول بحساب Google</button>
+                        <div id="googleUserBox" class="hidden items-center gap-2">
+                            <img id="googleUserPhoto" class="w-8 h-8 rounded-full" alt="صورة الحساب" />
+                            <span id="googleUserName" class="hidden md:inline text-sm font-bold text-slate-700"></span>
+                            <button type="button" onclick="googleLogout()" class="px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg">خروج</button>
+                        </div>
+                    </div>
+                    <button onclick="openOrderModal()" class="px-3.5 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm hover:shadow transition-all">
+                        اطلب مشروعاً خاصاً
+                    </button>
+                    <button onclick="openModal('freelancerModal')" class="hidden sm:inline-flex px-4 py-2.5 text-sm font-bold text-navy-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all">
+                        انضم كمستقل
+                    </button>
+                    <!-- زر قائمة الجوال -->
+                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="القائمة">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة الجوال المنسدلة -->
+            <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-2">
+                <a href="#marketplace" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50">تصفح الخدمات الطلابية</a>
+                <a href="#how-it-works" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50">كيف نضمن حقك؟ (نظام الوساطة)</a>
+                <button onclick="toggleMobileMenu(); openModal('freelancerModal')" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold text-brand-600 hover:bg-brand-50">انضم كمستقل وابدأ الربح</button>
+                <button onclick="toggleMobileMenu(); openModal('addServiceModal')" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-600 hover:bg-emerald-50">+ أضف خدمة جديدة للمنصة</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي (Hero Section) -->
+    <section class="hero-pattern text-white pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <!-- شارة الضمان -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs sm:text-sm font-semibold text-brand-100 mb-6">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>وساطة آمنة 100% وضمان كامل لحقوق الطالب والمستقل</span>
+            </div>
+
+            <!-- العنوان الرئيسي -->
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+                أنجز مشاريعك الجامعية باحترافية وأمان، أو حوّل مهاراتك إلى <span class="text-transparent bg-clip-text bg-gradient-to-l from-brand-400 to-emerald-400">دخل إضافي</span>
+            </h1>
+
+            <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed mb-9 font-medium">
+                منصة <strong class="text-white">UPW Plus</strong> تربط طلاب الجامعات بأفضل الطلاب المستقلين والمبدعين في البرمجة، الهندسة، التصميم، والأبحاث بأسعار طلابية وضمان استلام العمل قبل تحويل المبلغ.
+            </p>
+
+            <!-- شريط البحث المباشر -->
+            <div class="max-w-2xl mx-auto mb-6">
+                <div class="flex flex-col sm:flex-row items-stretch bg-white rounded-2xl p-2 shadow-2xl border border-white/20 gap-2">
+                    <div class="flex items-center flex-1 px-3">
+                        <svg class="w-5 h-5 text-slate-400 ml-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input id="searchInput" type="text" oninput="filterServices()" placeholder="ابحث عن خدمة: مشروع تخرج، عرض تقديمي، برمجة، محاكاة..." class="w-full py-2.5 text-slate-800 placeholder-slate-400 text-sm sm:text-base font-medium focus:outline-none bg-transparent">
+                    </div>
+                    <a href="#marketplace" onclick="filterServices()" class="px-6 py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm sm:text-base transition-colors text-center shrink-0">
+                        ابحث الآن
+                    </a>
+                </div>
+                <!-- كلمات بحث شائعة -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-300">
+                    <span class="text-slate-400">الأكثر طلباً:</span>
+                    <button onclick="quickSearch('مشروع تخرج')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">مشروع تخرج</button>
+                    <button onclick="quickSearch('PowerPoint')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">عرض تقديمي</button>
+                    <button onclick="quickSearch('برمجة')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">برمجة ومواقع</button>
+                    <button onclick="quickSearch('هندسية')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">محاكاة هندسية</button>
+                    <button onclick="quickSearch('تصميم')" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors">تصميم وشعارات</button>
+                </div>
+            </div>
+
+            <!-- شريط الإحصائيات والثقة -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto pt-6 border-t border-white/10 mt-10">
+                <div>
+                    <div class="text-xl sm:text-3xl font-black text-emerald-400">100%</div>
+                    <div class="text-xs sm:text-sm text-slate-300 font-medium mt-1">حماية وضمان الدفع</div>
+                </div>
+                <div>
+                    <div class="text-xl sm:text-3xl font-black text-brand-400">+5</div>
+                    <div class="text-xs sm:text-sm text-slate-300 font-medium mt-1">تخصصات أكاديمية وتقنية</div>
+                </div>
+                <div>
+                    <div class="text-xl sm:text-3xl font-black text-white">15%</div>
+                    <div class="text-xs sm:text-sm text-slate-300 font-medium mt-1">عمولة وساطة عادلة فقط</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم سوق الخدمات الطلابية (Marketplace Section) -->
+    <section id="marketplace" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">سوق الخدمات المصغرة</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-navy-900 mt-2">خدمات جاهزة ينفذها طلاب متميزون</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-1">اختر الخدمة المناسبة لمشروعك أو اطلب خدمة مخصصة حسب متطلباتك.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openOrderModal()" class="px-4 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all">
+                    + اطلب خدمة غير موجودة
+                </button>
+            </div>
+        </div>
+
+        <!-- أزرار تصفية التصنيفات (Category Filter Tabs) -->
+        <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6" id="categoryTabs">
+            <button onclick="selectCategory('all')" data-cat="all" class="cat-btn active shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-white shadow-sm transition-all">
+                الكل
+            </button>
+            <button onclick="selectCategory('برمجة')" data-cat="برمجة" class="cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all">
+                💻 البرمجة والتطبيقات
+            </button>
+            <button onclick="selectCategory('هندسة')" data-cat="هندسة" class="cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all">
+                ⚙️ الخدمات الهندسية والمحاكاة
+            </button>
+            <button onclick="selectCategory('تصميم')" data-cat="تصميم" class="cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all">
+                🎨 التصميم والمونتاج
+            </button>
+            <button onclick="selectCategory('أبحاث')" data-cat="أبحاث" class="cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all">
+                📊 العروض والأبحاث
+            </button>
+            <button onclick="selectCategory('ترجمة')" data-cat="ترجمة" class="cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all">
+                🌐 الترجمة والتدقيق
+            </button>
+        </div>
+
+        <!-- شبكة بطاقات الخدمات (Services Grid) -->
+        <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- يتم توليد البطاقات ديناميكياً عبر JavaScript -->
+        </div>
+
+        <!-- رسالة في حال عدم وجود نتائج بحث -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+            <div class="text-4xl mb-3">🔍</div>
+            <h3 class="text-lg font-bold text-navy-900">لم نجد خدمة مطابقة لبحثك</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-5">يمكنك طلب مشروعك الخاص وسنوفر لك مستقلاً متخصصاً فوراً.</p>
+            <button onclick="openOrderModal()" class="px-5 py-2.5 bg-brand-600 text-white text-sm font-bold rounded-xl hover:bg-brand-700">
+                اطلب مشروعك الخاص الآن
+            </button>
+        </div>
+    </section>
+
+    <!-- قسم كيف نضمن حقك؟ (How It Works & Escrow) -->
+    <section id="how-it-works" class="py-14 sm:py-20 bg-white border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">نظام الوساطة الآمن</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-navy-900 mt-3">كيف تضمن UPW Plus حقوق الطرفين؟</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2">نعمل كوسيط موثوق بين الطالب والمستقل لضمان جودة التنفيذ وسلامة المعاملات المالية.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- خطوة 1 -->
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                    <div class="w-11 h-11 rounded-xl bg-navy-900 text-white font-black text-lg flex items-center justify-center mb-4">1</div>
+                    <h3 class="text-lg font-extrabold text-navy-900 mb-2">أرسل طلبك أو اختر خدمة</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">اختر خدمة جاهزة من السوق أو املأ نموذج المشروع الخاص بتفاصيلك وموعد التسليم.</p>
+                </div>
+                <!-- خطوة 2 -->
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                    <div class="w-11 h-11 rounded-xl bg-brand-600 text-white font-black text-lg flex items-center justify-center mb-4">2</div>
+                    <h3 class="text-lg font-extrabold text-navy-900 mb-2">مجموعة وساطة خاصة</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">ننشئ مجموعة تواصل (واتساب أو تيليجرام) تجمعك مع المستقل وإدارة المنصة لتأكيد الاتفاق.</p>
+                </div>
+                <!-- خطوة 3 -->
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white font-black text-lg flex items-center justify-center mb-4">3</div>
+                    <h3 class="text-lg font-extrabold text-navy-900 mb-2">حجز المبلغ بأمان</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">يُحفظ المبلغ لدى إدارة المنصة كضمان، ليبدأ المستقل التنفيذ وهو مطمئن لحقه المالي.</p>
+                </div>
+                <!-- خطوة 4 -->
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 relative">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500 text-white font-black text-lg flex items-center justify-center mb-4">4</div>
+                    <h3 class="text-lg font-extrabold text-navy-900 mb-2">الاستلام وتحويل المستحقات</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">بعد استلامك العمل ومطابقته للشروط، يتم تحويل 85% للمستقل وتحتفظ المنصة بـ 15%.</p>
+                </div>
+            </div>
+
+            <!-- بانر دعوة المستقلين -->
+            <div class="mt-14 rounded-3xl bg-gradient-to-l from-navy-900 via-navy-800 to-brand-700 p-8 sm:p-10 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+                <div class="text-center lg:text-right max-w-2xl">
+                    <h3 class="text-2xl sm:text-3xl font-black mb-2">هل أنت طالب جامعي ولديك مهارة رقمية أو أكاديمية؟</h3>
+                    <p class="text-sm sm:text-base text-brand-100">انضم مجاناً إلى فريق مستقلي UPW Plus، استقبل طلبات حقيقية في تخصصك، وحقق دخلاً إضافياً أثناء دراستك.</p>
+                </div>
+                <button onclick="openModal('freelancerModal')" class="px-7 py-4 bg-white text-navy-900 hover:bg-brand-50 font-black rounded-2xl text-sm sm:text-base shadow-lg shrink-0 transition-transform hover:scale-105">
+                    سجّل كمستقل الآن مجاناً ←
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-navy-950 text-slate-400 py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 border-b border-slate-800 pb-8">
+            <div class="text-center md:text-right">
+                <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
+                    <span class="text-2xl font-black text-white">UPW</span>
+                    <span class="px-2 py-0.5 text-xs font-extrabold bg-brand-500 text-white rounded-md">Plus</span>
+                </div>
+                <p class="text-sm text-slate-400">منصة مشاريع وخدمات طلاب الجامعات — نحو عمل حر طلابي آمن وموثوق.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
+                <button onclick="openOrderModal()" class="hover:text-white transition-colors">اطلب خدمة</button>
+                <span>•</span>
+                <button onclick="openModal('freelancerModal')" class="hover:text-white transition-colors">انضم كمستقل</button>
+                <span>•</span>
+                <a href="https://tally.so/r/xVYP95" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">النموذج الاحتياطي (Tally)</a>
+                <span>•</span>
+                <button onclick="openModal('settingsModal')" class="inline-flex items-center gap-1.5 text-brand-400 hover:text-brand-300 font-semibold">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>إعدادات رقم واتساب الإدارة</span>
+                </button>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-6 text-center text-xs text-slate-500">
+            © 2026 UPW Plus - جميع الحقوق محفوظة. منصة وساطة لمشاريع وخدمات طلاب الجامعات.
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- النوافذ المنبثقة التفاعلية (Modals)         -->
+    <!-- ========================================== -->
+
+    <!-- 1. نافذة طلب خدمة / مشروع خاص (Order Modal) -->
+    <div id="orderModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl modal-animate my-8 relative">
+            <button onclick="closeModal('orderModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            
+            <div id="orderFormContainer">
+                <span class="text-xs font-extrabold text-brand-600 bg-brand-50 px-3 py-1 rounded-full">طلب خدمة مضمونة</span>
+                <h3 class="text-2xl font-black text-navy-900 mt-2">اطلب خدمتك أو مشروعك الآن</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">املأ التفاصيل وسنتواصل معك فوراً لربطك بأفضل مستقل مناسب.</p>
+
+                <form onsubmit="submitOrderForm(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الخدمة أو المشروع المطلوب *</label>
+                        <input id="orderServiceTitle" type="text" required placeholder="مثال: تصميم عرض تقديمي لمشروع التخرج" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-brand-500 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الاسم أو اللقب *</label>
+                            <input id="orderClientName" type="text" required placeholder="أحمد محمد" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب أو معرف تيليجرام *</label>
+                            <input id="orderContact" type="text" required placeholder="059xxxxxxx أو @username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">مجال التخصص</label>
+                            <select id="orderCategory" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-500 focus:outline-none">
+                                <option value="برمجة وتطبيقات">💻 البرمجة والتطبيقات</option>
+                                <option value="خدمات هندسية ومحاكاة">⚙️ الخدمات الهندسية والمحاكاة</option>
+                                <option value="تصميم ومونتاج">🎨 التصميم والمونتاج</option>
+                                <option value="عروض تقديمية وأبحاث">📊 العروض والأبحاث</option>
+                                <option value="ترجمة وتدقيق">🌐 الترجمة والتدقيق</option>
+                                <option value="أخرى">📌 تخصص آخر</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الموعد النهائي للتسليم</label>
+                            <input id="orderDeadline" type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل المطلوب بدقة *</label>
+                        <textarea id="orderDetails" rows="3" required placeholder="اشرح فكرة المشروع، عدد الصفحات أو الشرائح، أو أي متطلبات خاصة..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الميزانية التقريبية (اختياري)</label>
+                        <input id="orderBudget" type="text" placeholder="مثال: 15$ - 25$" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-black rounded-xl text-sm shadow-lg transition-all">
+                        تأكيد الطلب والمتابعة ←
+                    </button>
+                </form>
+            </div>
+
+            <!-- شاشة التأكيد بعد إرسال الطلب -->
+            <div id="orderSuccessScreen" class="hidden text-center py-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">✓</div>
+                <h3 class="text-2xl font-black text-navy-900">تم تجهيز طلبك بنجاح!</h3>
+                <p class="text-sm text-slate-600 mt-2 mb-5">لضمان أسرع استجابة من إدارة <strong class="text-navy-900">UPW Plus</strong> وفتح مجموعة الوساطة، اضغط على الزر أدناه لإرسال تفاصيل طلبك مباشرة عبر واتساب:</p>
+                
+                <div id="orderSummaryBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right text-xs text-slate-700 space-y-1.5 mb-6"></div>
+
+                <div class="space-y-3">
+                    <a id="whatsappOrderLink" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm shadow-lg transition-all">
+                        <span>إرسال الطلب مباشرة عبر واتساب</span>
+                    </a>
+                    <a href="https://tally.so/r/xVYP95" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">
+                        أو تسجيل الطلب عبر نموذج Tally الاحتياطي
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. نافذة انضمام مستقل (Freelancer Modal) -->
+    <div id="freelancerModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl modal-animate my-8 relative">
+            <button onclick="closeModal('freelancerModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            
+            <div id="freelancerFormContainer">
+                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">انضم لفريق المبدعين</span>
+                <h3 class="text-2xl font-black text-navy-900 mt-2">التسجيل كمستقل في UPW Plus</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">استثمر مهاراتك الجامعية وحقق دخلاً إضافياً مع ضمان كامل لحقوقك المالية.</p>
+
+                <form onsubmit="submitFreelancerForm(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label>
+                            <input id="flName" type="text" required placeholder="سارة خالد" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب أو تيليجرام *</label>
+                            <input id="flContact" type="text" required placeholder="059xxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التخصص الجامعي والسنة الدراسية *</label>
+                        <input id="flMajor" type="text" required placeholder="مثال: هندسة حاسوب - سنة رابعة" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المهارات والخدمات التي تتقنها *</label>
+                        <textarea id="flSkills" rows="2" required placeholder="مثال: تصميم مواقع React، برمجة بايثون، عروض PowerPoint احترافية..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رابط نماذج أعمال سابقة (اختياري)</label>
+                        <input id="flPortfolio" type="url" placeholder="https://behance.net/... أو رابط Google Drive" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <input type="checkbox" required class="mt-1 rounded text-brand-600 focus:ring-brand-500">
+                        <span class="text-xs text-slate-700 font-medium leading-relaxed">
+                            أوافق على سياسة منصة <strong>UPW Plus</strong> بخصم عمولة وساطة بنسبة <strong>15%</strong> عند إتمام كل طلب بنجاح، والالتزام التام بمواعيد التسليم وجودة العمل.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-white font-black rounded-xl text-sm shadow-lg transition-all">
+                        إرسال طلب الانضمام كمستقل ←
+                    </button>
+                </form>
+            </div>
+
+            <!-- شاشة نجاح تسجيل المستقل -->
+            <div id="freelancerSuccessScreen" class="hidden text-center py-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">🎓</div>
+                <h3 class="text-2xl font-black text-navy-900">أهلاً بك في UPW Plus!</h3>
+                <p class="text-sm text-slate-600 mt-2 mb-6">تم تجهيز ملفك كمستقل. اضغط أدناه لإرسال بياناتك لإدارة المنصة عبر واتساب لتفعيل حسابك وإضافة خدماتك:</p>
+                <div class="space-y-3">
+                    <a id="whatsappFreelancerLink" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm shadow-lg transition-all">
+                        <span>تأكيد الانضمام عبر واتساب الإدارة</span>
+                    </a>
+                    <a href="https://tally.so/r/xVYP95" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">
+                        أو التسجيل عبر نموذج Tally
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. نافذة إضافة خدمة جديدة للسوق (Add Service Modal) -->
+    <div id="addServiceModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl modal-animate my-8 relative">
+            <button onclick="closeModal('addServiceModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            
+            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">تخصيص المنصة</span>
+            <h3 class="text-2xl font-black text-navy-900 mt-2">أضف خدمة جديدة للسوق</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">ستظهر هذه الخدمة فوراً في واجهة المنصة ليتمكن الطلاب من طلبها.</p>
+
+            <form onsubmit="handleAddService(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">عنوان الخدمة *</label>
+                    <input id="newSrvTitle" type="text" required placeholder="مثال: تصميم بوستر علمي للمؤتمرات الجامعية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف *</label>
+                        <select id="newSrvCat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-brand-500 focus:outline-none">
+                            <option value="برمجة">💻 البرمجة والتطبيقات</option>
+                            <option value="هندسة">⚙️ الخدمات الهندسية</option>
+                            <option value="تصميم">🎨 التصميم والمونتاج</option>
+                            <option value="أبحاث">📊 العروض والأبحاث</option>
+                            <option value="ترجمة">🌐 الترجمة والتدقيق</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">السعر الابتدائي (بالدولار) *</label>
+                        <input id="newSrvPrice" type="number" min="5" required placeholder="10" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستقل *</label>
+                        <input id="newSrvSeller" type="text" required placeholder="م. عمر يوسف" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">مدة التسليم *</label>
+                        <input id="newSrvDelivery" type="text" required placeholder="خلال يومين" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">التخصص الجامعي للمستقل</label>
+                    <input id="newSrvMajor" type="text" placeholder="مثال: هندسة مدنية" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-sm shadow-lg transition-all">
+                    نشر الخدمة في السوق الآن +
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. نافذة إعدادات رقم واتساب الإدارة (Admin Settings Modal) -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl modal-animate relative">
+            <button onclick="closeModal('settingsModal')" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            
+            <h3 class="text-xl font-black text-navy-900">إعدادات واتساب إدارة المنصة</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">أدخل رقم الواتساب الخاص بك (مع رمز الدولة بدون + أو أصفار) لتصلك عليه جميع طلبات العملاء والمستقلين تلقائياً.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب (مثال: 970591234567)</label>
+                    <input id="adminWhatsappInput" type="text" placeholder="970591234567" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-left" dir="ltr">
+                </div>
+                <button onclick="saveAdminWhatsapp()" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl text-sm">
+                    حفظ الرقم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه عائمة (Toast Notification) -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-navy-900 text-white px-5 py-3.5 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 border border-slate-700">
+        <span class="text-emerald-400 text-lg">✓</span>
+        <span id="toastMessage">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- السكربت التفاعلي للمنصة -->
+    <script>
+        // البيانات الافتراضية للخدمات الطلابية
+        const defaultServices = [
+            {
+                id: 1,
+                title: "تصميم عرض تقديمي PowerPoint احترافي لمناقشة المشاريع",
+                category: "أبحاث",
+                categoryLabel: "📊 العروض والأبحاث",
+                seller: "سارة محمود",
+                major: "هندسة نظم معلومات",
+                rating: "4.9",
+                orders: 24,
+                delivery: "خلال يومين",
+                price: 10,
+                icon: "📊",
+                gradient: "from-sky-500 to-blue-600"
+            },
+            {
+                id: 2,
+                title: "بناء موقع ويب متكامل ولوحة تحكم لمشروع التخرج",
+                category: "برمجة",
+                categoryLabel: "💻 البرمجة والتطبيقات",
+                seller: "م. طارق العلي",
+                major: "هندسة برمجيات",
+                rating: "5.0",
+                orders: 19,
+                delivery: "خلال 5 أيام",
+                price: 35,
+                icon: "💻",
+                gradient: "from-indigo-600 to-navy-900"
+            },
+            {
+                id: 3,
+                title: "تصميم ومحاكاة دوائر إلكترونية وأنظمة MATLAB / Proteus",
+                category: "هندسة",
+                categoryLabel: "⚙️ الخدمات الهندسية",
+                seller: "م. يزن حمدان",
+                major: "هندسة كهربائية",
+                rating: "4.8",
+                orders: 15,
+                delivery: "خلال 3 أيام",
+                price: 15,
+                icon: "⚙️",
+                gradient: "from-emerald-600 to-teal-700"
+            },
+            {
+                id: 4,
+                title: "تصميم هوية بصرية وشعار وبوستر علمي احترافي",
+                category: "تصميم",
+                categoryLabel: "🎨 التصميم والمونتاج",
+                seller: "لينا كمال",
+                major: "تصميم جرافيكي",
+                rating: "4.9",
+                orders: 31,
+                delivery: "خلال يومين",
+                price: 12,
+                icon: "🎨",
+                gradient: "from-purple-600 to-pink-600"
+            },
+            {
+                id: 5,
+                title: "كتابة وتنسيق التقارير والأبحاث الجامعية وفق معايير APA",
+                category: "أبحاث",
+                categoryLabel: "📊 العروض والأبحاث",
+                seller: "دانا السعدي",
+                major: "إدارة أعمال",
+                rating: "4.9",
+                orders: 28,
+                delivery: "خلال يومين",
+                price: 10,
+                icon: "📝",
+                gradient: "from-amber-500 to-orange-600"
+            },
+            {
+                id: 6,
+                title: "ترجمة أكاديمية متخصصة (عربي - إنجليزي) وتدقيق لغوي",
+                category: "ترجمة",
+                categoryLabel: "🌐 الترجمة والتدقيق",
+                seller: "نور الهدى",
+                major: "لغة إنجليزية وترجمة",
+                rating: "5.0",
+                orders: 42,
+                delivery: "خلال 24 ساعة",
+                price: 8,
+                icon: "🌐",
+                gradient: "from-cyan-600 to-sky-700"
+            },
+            {
+                id: 7,
+                title: "تطوير تطبيق موبايل Flutter أو تصميم قواعد بيانات SQL",
+                category: "برمجة",
+                categoryLabel: "💻 البرمجة والتطبيقات",
+                seller: "أحمد الخطيب",
+                major: "علم حاسوب",
+                rating: "4.8",
+                orders: 14,
+                delivery: "خلال 4 أيام",
+                price: 30,
+                icon: "📱",
+                gradient: "from-blue-700 to-indigo-800"
+            },
+            {
+                id: 8,
+                title: "مونتاج فيديوهات المشاريع والعروض التعريفية باحترافية",
+                category: "تصميم",
+                categoryLabel: "🎨 التصميم والمونتاج",
+                seller: "كريم ناصر",
+                major: "إعلام رقمي",
+                rating: "4.9",
+                orders: 21,
+                delivery: "خلال يومين",
+                price: 15,
+                icon: "🎬",
+                gradient: "from-rose-600 to-red-700"
+            }
+        ];
+
+        // الحالة العامة للتطبيق
+        let services = [];
+        let currentCategory = 'all';
+        let adminWhatsapp = localStorage.getItem('upw_admin_whatsapp') || '970590000000';
+
+        // تهيئة البيانات عند تحميل الصفحة
+        window.onload = function() {
+            const savedServices = localStorage.getItem('upw_services');
+            if (savedServices) {
+                try {
+                    services = JSON.parse(savedServices);
+                } catch (e) {
+                    services = [...defaultServices];
+                }
+            } else {
+                services = [...defaultServices];
+            }
+            document.getElementById('adminWhatsappInput').value = adminWhatsapp;
+            renderServices();
+        };
+
+        // عرض بطاقات الخدمات
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = services.filter(srv => {
+                const matchesCat = currentCategory === 'all' || srv.category === currentCategory;
+                const matchesSearch = !searchQuery || 
+                    srv.title.toLowerCase().includes(searchQuery) || 
+                    srv.categoryLabel.toLowerCase().includes(searchQuery) ||
+                    srv.major.toLowerCase().includes(searchQuery) ||
+                    srv.seller.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(srv => `
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between card-hover">
+                    <div>
+                        <!-- غلاف البطاقة -->
+                        <div class="h-32 bg-gradient-to-br ${srv.gradient || 'from-navy-800 to-brand-600'} p-4 flex flex-col justify-between relative">
+                            <div class="flex justify-between items-start">
+                                <span class="px-2.5 py-1 rounded-lg bg-white/95 text-navy-900 text-[11px] font-extrabold shadow-sm">
+                                    ${srv.categoryLabel}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-black/30 text-white text-[11px] font-bold backdrop-blur-sm">
+                                    ⏱ ${srv.delivery}
+                                </span>
+                            </div>
+                            <div class="text-4xl self-end opacity-90 select-none">${srv.icon || '🎓'}</div>
+                        </div>
+
+                        <!-- محتوى البطاقة -->
+                        <div class="p-4">
+                            <h3 class="text-base font-extrabold text-navy-900 leading-snug line-clamp-2 mb-3 min-h-[2.75rem]">
+                                ${srv.title}
+                            </h3>
+
+                            <!-- معلومات المستقل -->
+                            <div class="flex items-center justify-between text-xs text-slate-600 pb-3 border-b border-slate-100">
+                                <div>
+                                    <div class="font-bold text-slate-800">${srv.seller}</div>
+                                    <div class="text-[11px] text-slate-400">${srv.major}</div>
+                                </div>
+                                <div class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-1 rounded-lg font-extrabold">
+                                    <span>★</span>
+                                    <span>${srv.rating}</span>
+                                    <span class="text-slate-400 font-normal">(${srv.orders})</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- السعر وزر الطلب -->
+                    <div class="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">يبدأ من</span>
+                            <span class="text-lg font-black text-emerald-600">${srv.price}$</span>
+                        </div>
+                        <button onclick="openOrderModal('${srv.title.replace(/'/g, "\\'")}', '${srv.price}$', '${srv.category}')" 
+                            class="px-4 py-2.5 bg-navy-900 hover:bg-brand-600 text-white text-xs font-bold rounded-xl transition-colors shadow-sm">
+                            اطلب الخدمة الآن
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // اختيار التصنيف
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-navy-900 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'cat-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-brand-500 transition-all';
+                }
+            });
+            renderServices();
+        }
+
+        // البحث السريع
+        function quickSearch(term) {
+            const input = document.getElementById('searchInput');
+            input.value = term;
+            filterServices();
+            document.getElementById('marketplace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function filterServices() {
+            renderServices();
+        }
+
+        // إدارة النوافذ المنبثقة
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        // فتح نافذة طلب خدمة مع تعبئة مسبقة
+        function openOrderModal(title = '', price = '', category = '') {
+            document.getElementById('orderFormContainer').classList.remove('hidden');
+            document.getElementById('orderSuccessScreen').classList.add('hidden');
+            
+            document.getElementById('orderServiceTitle').value = title;
+            if (price) {
+                document.getElementById('orderBudget').value = price;
+            }
+            if (category) {
+                const select = document.getElementById('orderCategory');
+                for (let opt of select.options) {
+                    if (opt.value.includes(category)) {
+                        select.value = opt.value;
+                        break;
+                    }
+                }
+            }
+            openModal('orderModal');
+        }
+
+        // إرسال نموذج طلب خدمة
+        function submitOrderForm(e) {
+            e.preventDefault();
+            const serviceTitle = document.getElementById('orderServiceTitle').value;
+            const clientName = document.getElementById('orderClientName').value;
+            const contact = document.getElementById('orderContact').value;
+            const category = document.getElementById('orderCategory').value;
+            const deadline = document.getElementById('orderDeadline').value || 'غير محدد';
+            const details = document.getElementById('orderDetails').value;
+            const budget = document.getElementById('orderBudget').value || 'حسب الاتفاق';
+
+            // عرض ملخص الطلب
+            document.getElementById('orderSummaryBox').innerHTML = `
+                <div><strong>الخدمة:</strong> ${serviceTitle}</div>
+                <div><strong>الاسم:</strong> ${clientName} (${contact})</div>
+                <div><strong>التخصص:</strong> ${category} | <strong>التسليم:</strong> ${deadline}</div>
+                <div><strong>الميزانية:</strong> ${budget}</div>
+            `;
+
+            // تجهيز رسالة واتساب
+            const waText = `مرحباً إدارة *UPW Plus* 🎓%0Aأود طلب خدمة جديدة:%0A%0A*الخدمة:* ${encodeURIComponent(serviceTitle)}%0A*الاسم:* ${encodeURIComponent(clientName)}%0A*التواصل:* ${encodeURIComponent(contact)}%0A*التخصص:* ${encodeURIComponent(category)}%0A*موعد التسليم:* ${encodeURIComponent(deadline)}%0A*الميزانية:* ${encodeURIComponent(budget)}%0A*التفاصيل:* ${encodeURIComponent(details)}`;
+            
+            document.getElementById('whatsappOrderLink').href = `https://wa.me/${adminWhatsapp}?text=${waText}`;
+
+            document.getElementById('orderFormContainer').classList.add('hidden');
+            document.getElementById('orderSuccessScreen').classList.remove('hidden');
+        }
+
+        // إرسال نموذج انضمام مستقل
+        function submitFreelancerForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('flName').value;
+            const contact = document.getElementById('flContact').value;
+            const major = document.getElementById('flMajor').value;
+            const skills = document.getElementById('flSkills').value;
+            const portfolio = document.getElementById('flPortfolio').value || 'لا يوجد';
+
+            const waText = `مرحباً إدارة *UPW Plus* 🚀%0Aأرغب بالانضمام كمستقل في المنصة:%0A%0A*الاسم:* ${encodeURIComponent(name)}%0A*التواصل:* ${encodeURIComponent(contact)}%0A*التخصص الجامعي:* ${encodeURIComponent(major)}%0A*المهارات:* ${encodeURIComponent(skills)}%0A*نماذج الأعمال:* ${encodeURIComponent(portfolio)}%0A%0A✅ أوافق على عمولة المنصة 15% والالتزام بمواعيد التسليم.`;
+
+            document.getElementById('whatsappFreelancerLink').href = `https://wa.me/${adminWhatsapp}?text=${waText}`;
+
+            document.getElementById('freelancerFormContainer').classList.add('hidden');
+            document.getElementById('freelancerSuccessScreen').classList.remove('hidden');
+        }
+
+        // إضافة خدمة جديدة للسوق وحفظها محلياً
+        function handleAddService(e) {
+            e.preventDefault();
+            const catMap = {
+                'برمجة': { label: '💻 البرمجة والتطبيقات', icon: '💻', gradient: 'from-indigo-600 to-navy-900' },
+                'هندسة': { label: '⚙️ الخدمات الهندسية', icon: '⚙️', gradient: 'from-emerald-600 to-teal-700' },
+                'تصميم': { label: '🎨 التصميم والمونتاج', icon: '🎨', gradient: 'from-purple-600 to-pink-600' },
+                'أبحاث': { label: '📊 العروض والأبحاث', icon: '📊', gradient: 'from-sky-500 to-blue-600' },
+                'ترجمة': { label: '🌐 الترجمة والتدقيق', icon: '🌐', gradient: 'from-cyan-600 to-sky-700' }
+            };
+
+            const catKey = document.getElementById('newSrvCat').value;
+            const meta = catMap[catKey];
+
+            const newService = {
+                id: Date.now(),
+                title: document.getElementById('newSrvTitle').value,
+                category: catKey,
+                categoryLabel: meta.label,
+                seller: document.getElementById('newSrvSeller').value,
+                major: document.getElementById('newSrvMajor').value || 'طالب جامعي متميز',
+                rating: "5.0",
+                orders: 1,
+                delivery: document.getElementById('newSrvDelivery').value,
+                price: parseInt(document.getElementById('newSrvPrice').value, 10),
+                icon: meta.icon,
+                gradient: meta.gradient
+            };
+
+            services.unshift(newService);
+            localStorage.setItem('upw_services', JSON.stringify(services));
+            renderServices();
+            closeModal('addServiceModal');
+            e.target.reset();
+            showToast('تمت إضافة الخدمة ونشرها في السوق بنجاح!');
+            document.getElementById('marketplace').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // حفظ رقم واتساب الإدارة
+        function saveAdminWhatsapp() {
+            const val = document.getElementById('adminWhatsappInput').value.replace(/[^0-9]/g, '');
+            if (val.length < 8) {
+                showToast('يرجى إدخال رقم واتساب صحيح مع رمز الدولة');
+                return;
+            }
+            adminWhatsapp = val;
+            localStorage.setItem('upw_admin_whatsapp', val);
+            closeModal('settingsModal');
+            showToast('تم حفظ رقم واتساب الإدارة بنجاح!');
+        }
+
+        // إظهار رسالة تنبيه
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+
+    <!-- تسجيل الدخول عبر Google باستخدام Firebase Authentication -->
+    <script type="module">
+        // الخطوة المطلوبة: استبدل القيم التالية ببيانات مشروع Firebase الخاص بك.
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "YOUR_FIREBASE_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            appId: "YOUR_FIREBASE_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        window.googleLogin = async function () {
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (error) {
+                console.error("Google sign-in error:", error);
+                alert("تعذر تسجيل الدخول عبر Google. تأكد من إعداد Firebase والمحاولة مرة أخرى.");
+            }
+        };
+
+        window.googleLogout = async function () {
+            try { await signOut(auth); }
+            catch (error) { console.error("Sign-out error:", error); alert("تعذر تسجيل الخروج."); }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            const loginBtn = document.getElementById("googleLoginBtn");
+            const userBox = document.getElementById("googleUserBox");
+            const name = document.getElementById("googleUserName");
+            const photo = document.getElementById("googleUserPhoto");
+            if (user) {
+                loginBtn.classList.add("hidden");
+                userBox.classList.remove("hidden");
+                userBox.classList.add("flex");
+                name.textContent = user.displayName || user.email || "المستخدم";
+                if (user.photoURL) { photo.src = user.photoURL; photo.classList.remove("hidden"); }
+                else { photo.classList.add("hidden"); }
+            } else {
+                loginBtn.classList.remove("hidden");
+                userBox.classList.add("hidden");
+                userBox.classList.remove("flex");
+                name.textContent = "";
+                photo.removeAttribute("src");
+            }
+        });
+    </script>
+
+</body>
+</html>
